@@ -10,7 +10,7 @@ struct Vec3 {
 struct Atom {
     uint64_t id = 0;
     uint16_t Z = 1; //Z = proton
-    double mass; //amu
+    double mass; //u
     Vec3 pos;
     Vec3 vel;
     Vec3 force;
