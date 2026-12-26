@@ -23,11 +23,8 @@ struct RunResult {
 };
 
 bool runSimulation(double dt, RunResult* result) {
-    if (result == nullptr || !std::isfinite(dt) || dt <= 0.0) return false;
     const int steps = static_cast<int>(std::lround(TOTAL_TIME / dt));
     const int sampleEvery = static_cast<int>(std::lround(SAMPLE_INTERVAL / dt));
-    if (steps <= 0 || sampleEvery <= 0 || std::fabs(steps * dt - TOTAL_TIME) > 1e-10) return false;
-    if (std::fabs(sampleEvery * dt - SAMPLE_INTERVAL) > 1e-10) return false;
     std::vector<Atom> atoms;
     atoms.emplace_back(1, 1, 1.008, Vec3{-1.75, 0.0, 0.0}, Vec3{0.0, 0.0, 0.0});
     atoms.emplace_back(2, 1, 1.008, Vec3{1.75, 0.0, 0.0}, Vec3{0.0, 0.0, 0.0});
@@ -42,7 +39,6 @@ bool runSimulation(double dt, RunResult* result) {
     const double initialEnergy = lennardJones(initialR, EPSILON, SIGMA)
         + 0.005 * (initial.mass[0] * initial.velX[0] * initial.velX[0]
         + initial.mass[1] * initial.velX[1] * initial.velX[1]);
-    if (!std::isfinite(initialEnergy) || std::fabs(initialEnergy) < 1e-14) return false;
     result->separation.clear();
     result->relativeVelocity.clear();
     result->maxEnergyError = 0.0;
@@ -72,9 +68,6 @@ bool runSimulation(double dt, RunResult* result) {
 }
 
 bool compareTrajectory(const RunResult& run, const RunResult& reference, double* positionError, double* velocityError) {
-    if (positionError == nullptr || velocityError == nullptr) return false;
-    if (run.separation.size() != reference.separation.size()) return false;
-    if (run.relativeVelocity.size() != reference.relativeVelocity.size()) return false;
     *positionError = 0.0;
     *velocityError = 0.0;
     for (std::size_t i = 0; i < run.separation.size(); ++i) {

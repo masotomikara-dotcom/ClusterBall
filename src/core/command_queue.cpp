@@ -1,16 +1,10 @@
 #include "include/core/command_queue.hpp"
-#include <limits>
-#include <stdexcept>
 namespace cb {
 uint64_t CommandQueue::enqueue(Command command) {
     std::lock_guard<std::mutex> lock(mutex_);
-    if (sequenceExhausted_) throw std::overflow_error("Command sequence exhausted");
-    command.sequence = nextSequence_;
+    command.sequence = nextSequence_++;
     pending_.push_back(command);
-    const uint64_t sequence = nextSequence_;
-    if (nextSequence_ == std::numeric_limits<uint64_t>::max()) sequenceExhausted_ = true;
-    else ++nextSequence_;
-    return sequence;
+    return command.sequence;
 }
 uint64_t CommandQueue::enqueueAddAtom(uint16_t Z, double mass, const Vec3& position, const Vec3& velocity, double charge) {
     Command command;

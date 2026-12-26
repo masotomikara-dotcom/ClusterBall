@@ -46,7 +46,6 @@ private:
     mutable std::mutex mutex_;
     std::deque<Command> pending_;
     uint64_t nextSequence_ = 1;
-    bool sequenceExhausted_ = false;
     uint64_t enqueue(Command command);
 };
 }

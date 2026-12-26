@@ -1,7 +1,6 @@
 #include "include/core/system.hpp"
 #include <algorithm>
 #include <cmath>
-#include <limits>
 #include <stdexcept>
 #include <unordered_set>
 namespace cb {
@@ -104,17 +103,11 @@ void System::appendAtom(const Atom& atom) {
     atoms_.dipZ.push_back(0);
 }
 void System::updateNextAtomId(uint64_t id) noexcept {
-    if (atomIdExhausted_ || id < nextAtomId_) return;
-    if (id == std::numeric_limits<uint64_t>::max()) {
-        atomIdExhausted_ = true;
-        return;
-    }
-    nextAtomId_ = id + 1;
+    if (id >= nextAtomId_) nextAtomId_ = id + 1;
 }
 void System::addAtom(const Atom& atom) {
     validateStorage();
     validateAtom(atom);
-    if (structureVersion_ == std::numeric_limits<uint64_t>::max()) throw std::overflow_error("System structure version overflow");
     if (std::find(atoms_.id.begin(), atoms_.id.end(), atom.id) != atoms_.id.end()) throw std::invalid_argument("Duplicate atom ID");
     appendAtom(atom);
     updateNextAtomId(atom.id);
@@ -122,8 +115,6 @@ void System::addAtom(const Atom& atom) {
 }
 uint64_t System::addAtom(uint16_t Z, double mass, const Vec3& position, const Vec3& velocity, double charge) {
     validateStorage();
-    if (atomIdExhausted_) throw std::overflow_error("Atom ID space exhausted");
-    if (structureVersion_ == std::numeric_limits<uint64_t>::max()) throw std::overflow_error("System structure version overflow");
     const uint64_t id = nextAtomId_;
     const Atom atom(id, Z, mass, position, velocity, charge);
     appendAtom(atom);
@@ -135,7 +126,6 @@ bool System::removeAtom(uint64_t id) {
     validateStorage();
     const auto it = std::find(atoms_.id.begin(), atoms_.id.end(), id);
     if (it == atoms_.id.end()) return false;
-    if (structureVersion_ == std::numeric_limits<uint64_t>::max()) throw std::overflow_error("System structure version overflow");
     const size_t index = static_cast<size_t>(it - atoms_.id.begin());
     const auto eraseAt = [index](auto& values) {
         values.erase(values.begin() + static_cast<std::ptrdiff_t>(index));

@@ -39,7 +39,6 @@ private:
     Boundary boundary_;
     uint64_t structureVersion_ = 0;
     uint64_t nextAtomId_ = 1;
-    bool atomIdExhausted_ = false;
     void reserveAtomSlot(size_t required);
     void appendAtom(const Atom& atom);
     void updateNextAtomId(uint64_t id) noexcept;

@@ -59,7 +59,6 @@ bool SimulationSession::processPendingCommands(double* potentialEnergy, double* 
     }
     const bool changed = executeCommands();
     if (!changed) return state_ != SessionState::SynchronizationError;
-    if (!initialized_) return true;
     return synchronize(potentialEnergy, kineticEnergy);
 }
 bool SimulationSession::retrySynchronization(double* potentialEnergy, double* kineticEnergy) {
@@ -88,9 +87,8 @@ bool SimulationSession::advance(double dt, double* potentialEnergy, double* kine
     if (!potentialEnergy || !kineticEnergy) return false;
     *potentialEnergy = std::numeric_limits<double>::quiet_NaN();
     *kineticEnergy = std::numeric_limits<double>::quiet_NaN();
-    if (state_ != SessionState::Running || !initialized_) return false;
-    if (!processPendingCommands(potentialEnergy, kineticEnergy)) return false;
     if (state_ != SessionState::Running) return false;
+    if (!processPendingCommands(potentialEnergy, kineticEnergy)) return false;
     if (!dynamics_.step(system_, dt, potentialEnergy, kineticEnergy)) {
         state_ = SessionState::Paused;
         return false;

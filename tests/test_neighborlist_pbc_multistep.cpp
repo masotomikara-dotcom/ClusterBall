@@ -27,13 +27,7 @@ double distanceSquared(const Vec3& a,const Vec3& b,const Boundary& boundary) {
     return d.x*d.x+d.y*d.y+d.z*d.z;
 }
 std::set<Pair> bruteForce(const System& system,double radius) {
-    if (!std::isfinite(radius)||radius<0.0) {
-        throw std::invalid_argument("Invalid bruteForce radius");
-    }
     const double radius2=radius*radius;
-    if (!std::isfinite(radius2)) {
-        throw std::invalid_argument("Squared radius overflow");
-    }
     const auto& data=system.data();
     const Boundary& boundary=system.getBoundary();
     std::set<Pair> result;

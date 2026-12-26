@@ -104,7 +104,7 @@ int main(int argc,char** argv) {
         const auto now=std::chrono::steady_clock::now();
         if (now-lastReport>=std::chrono::seconds(60)) {
             const double elapsed=std::chrono::duration<double>(now-start).count();
-            const double rate=elapsed>0.0 ? steps/elapsed : 0.0;
+            const double rate=steps/elapsed;
             std::printf("Elapsed %.1f s | Steps %llu | Rebuilds %llu | Steps/s %.2f\n",
                 elapsed,
                 static_cast<unsigned long long>(steps),

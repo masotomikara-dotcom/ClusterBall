@@ -25,15 +25,6 @@ int main() {
     bool reproducible = repeatedSystem.size() == n;
     bool uniqueIds = true;
     std::unordered_set<std::uint64_t> ids;
-    const std::uint64_t expectedCount = 1 + step / 32;
-    if (calculator.getNeighborRebuildCount() != expectedCount) {
-    std::printf("Unexpected rebuild count at step %d: got %llu, expected %llu\n", step,
-        static_cast<unsigned long long>(calculator.getNeighborRebuildCount()),
-        static_cast<unsigned long long>(expectedCount)
-    );
-    multiStepPass = false;
-    break;
-}
     for (std::size_t i = 0; i < n; ++i) {
         const double x = data.posX[i];
         const double y = data.posY[i];

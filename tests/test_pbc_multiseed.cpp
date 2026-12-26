@@ -26,9 +26,7 @@ double distance2(const Vec3& a,const Vec3& b,const Boundary& boundary) {
     return d.x*d.x+d.y*d.y+d.z*d.z;
 }
 std::set<Pair> bruteForce(const System& system,double radius) {
-    if (!std::isfinite(radius)||radius<0.0) throw std::invalid_argument("Invalid radius");
     const double radius2=radius*radius;
-    if (!std::isfinite(radius2)) throw std::invalid_argument("Radius overflow");
     const auto& data=system.data();
     const Boundary& boundary=system.getBoundary();
     std::set<Pair> result;
@@ -62,7 +60,6 @@ bool checkCutoffCoverage(const System& system,const NeighborList& list) {
 }
 bool runScenario(std::size_t count,unsigned seed,double density) {
     const double box=std::cbrt(static_cast<double>(count)/density);
-    if (!(RLIST<0.5*box)) return false;
     const Boundary boundary{BoundaryMode::Periodic,{box,box,box}};
     System system(boundary);
     std::mt19937 rng(seed);

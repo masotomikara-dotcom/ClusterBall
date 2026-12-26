@@ -25,7 +25,7 @@ bool Dynamics::validateState(const System& system) const {
     return true;
 }
 bool Dynamics::calculateKineticEnergy(const System& system, double* energy) const {
-    if (!energy || !validateState(system)) return false;
+    if (!energy) return false;
     const AtomData& atoms = system.data();
     double total = 0.0;
     for (size_t i = 0; i < system.size(); ++i) {
@@ -131,12 +131,6 @@ bool Dynamics::step(System& system, double dt, double* potentialEnergy, double* 
     if (!validateState(system)) return false;
     AtomData& atoms = system.data();
     const size_t n = system.size();
-    posX_.resize(n);
-    posY_.resize(n);
-    posZ_.resize(n);
-    forceX_.resize(n);
-    forceY_.resize(n);
-    forceZ_.resize(n);
     velocityX_.resize(n);
     velocityY_.resize(n);
     velocityZ_.resize(n);
@@ -151,12 +145,7 @@ bool Dynamics::step(System& system, double dt, double* potentialEnergy, double* 
             restoreState(system);
             return false;
         }
-        try {
-            nextPosition = BoundaryConditions::wrap(nextPosition, system.getBoundary());
-        } catch (...) {
-            restoreState(system);
-            return false;
-        }
+        nextPosition = BoundaryConditions::wrapUnchecked(nextPosition, system.getBoundary());
         atoms.posX[i] = nextPosition.x;
         atoms.posY[i] = nextPosition.y;
         atoms.posZ[i] = nextPosition.z;

@@ -35,10 +35,7 @@ bool calculateSEMF(uint8_t Z, uint8_t N, double& mass) {
     }
     const long double bindingEnergy = volume - surface - coulomb - symmetry + pairing;
     const long double atomicMass = z * HYDROGEN_MASS_U + n * NEUTRON_MASS_U - bindingEnergy / MEV_PER_U;
-    if (!std::isfinite(bindingEnergy) || !std::isfinite(atomicMass) || atomicMass <= 0.0L) return false;
-    const double result = static_cast<double>(atomicMass);
-    if (!std::isfinite(result) || result <= 0.0) return false;
-    mass = result;
+    mass = static_cast<double>(atomicMass);
     return true;
 }
 } // namespace cb

@@ -11,6 +11,8 @@ public:
 private:
     double epsilon;
     double sigma;
+    double sigma2;
+    bool validParams;
     NeighborList neighborList;
 };
 }

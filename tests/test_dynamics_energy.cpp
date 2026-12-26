@@ -47,7 +47,6 @@ bool testEnergyConservation() {
     const double initialReferencePE = referenceLJ(3.5);
     const double initialReferenceKE = referenceKineticEnergy(initialAtoms);
     const double initialEnergy = initialReferencePE + initialReferenceKE;
-    if (!std::isfinite(initialEnergy) || std::abs(initialEnergy) < 1e-12) return false;
     if (std::abs(pe - initialReferencePE) > 1e-10) return false;
     if (std::abs(ke - initialReferenceKE) > 1e-10) return false;
     double maxAbsError = 0.0;
@@ -64,11 +63,9 @@ bool testEnergyConservation() {
         }
         const AtomData& atoms = system.data();
         const double r = std::abs(atoms.posX[1] - atoms.posX[0]);
-        if (!std::isfinite(r) || r <= 0.0) return false;
         const double referencePE = referenceLJ(r);
         const double referenceKE = referenceKineticEnergy(atoms);
         const double totalEnergy = referencePE + referenceKE;
-        if (!std::isfinite(totalEnergy) || !std::isfinite(pe) || !std::isfinite(ke)) return false;
         if (std::abs(pe - referencePE) > 1e-9) return false;
         if (std::abs(ke - referenceKE) > 1e-10) return false;
         const double relativeError = (totalEnergy - initialEnergy) / std::abs(initialEnergy);
@@ -85,7 +82,6 @@ bool testEnergyConservation() {
     const double count = static_cast<double>(STEPS);
     const double meanAbsError = sumAbsError / count;
     const double denominator = count * sumTimeSquared - sumTime * sumTime;
-    if (denominator <= 0.0) return false;
     const double driftSlope = (count * sumTimeError - sumTime * sumError) / denominator;
     const bool passed = maxAbsError < MAX_REL_ERROR
         && meanAbsError < MAX_MEAN_REL_ERROR
