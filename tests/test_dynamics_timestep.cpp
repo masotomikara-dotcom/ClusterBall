@@ -26,8 +26,8 @@ bool runSimulation(double dt, RunResult* result) {
     const int steps = static_cast<int>(std::lround(TOTAL_TIME / dt));
     const int sampleEvery = static_cast<int>(std::lround(SAMPLE_INTERVAL / dt));
     std::vector<Atom> atoms;
-    atoms.emplace_back(1, 1, 1.008, Vec3{-1.75, 0.0, 0.0}, Vec3{0.0, 0.0, 0.0});
-    atoms.emplace_back(2, 1, 1.008, Vec3{1.75, 0.0, 0.0}, Vec3{0.0, 0.0, 0.0});
+    atoms.emplace_back(1, 1, 0, Vec3{-1.75, 0.0, 0.0}, Vec3{0.0, 0.0, 0.0});
+    atoms.emplace_back(2, 1, 0, Vec3{1.75, 0.0, 0.0}, Vec3{0.0, 0.0, 0.0});
     System system(atoms);
     Calculator calculator(EPSILON, SIGMA, RCUT, RSKIN);
     Dynamics dynamics(calculator);

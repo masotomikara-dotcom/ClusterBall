@@ -20,11 +20,11 @@ int main() {
     const double rCut = 8.0;
     const double rSkin = 1.0;
     std::vector<Atom> atoms;
-    atoms.emplace_back(1, 1, 1.008, Vec3{0, 0, 0}, Vec3{0, 0, 0}, 0.0);
-    atoms.emplace_back(2, 1, 1.008, Vec3{3.4, 0, 0}, Vec3{0, 0, 0}, 0.0);
-    atoms.emplace_back(3, 1, 1.008, Vec3{0, 4.0, 0}, Vec3{0, 0, 0}, 0.0);
-    atoms.emplace_back(4, 1, 1.008, Vec3{4.0, 4.0, 0}, Vec3{0, 0, 0}, 0.0);
-    atoms.emplace_back(5, 1, 1.008, Vec3{14.0, 0, 0}, Vec3{0, 0, 0}, 0.0);
+    atoms.emplace_back(1, 1, 0, Vec3{0, 0, 0}, Vec3{0, 0, 0}, 0.0);
+    atoms.emplace_back(2, 1, 0, Vec3{3.4, 0, 0}, Vec3{0, 0, 0}, 0.0);
+    atoms.emplace_back(3, 1, 0, Vec3{0, 4.0, 0}, Vec3{0, 0, 0}, 0.0);
+    atoms.emplace_back(4, 1, 0, Vec3{4.0, 4.0, 0}, Vec3{0, 0, 0}, 0.0);
+    atoms.emplace_back(5, 1, 0, Vec3{14.0, 0, 0}, Vec3{0, 0, 0}, 0.0);
     System system(atoms);
     Calculator calculator(epsilon, sigma, rCut, rSkin);
     double neighborEnergy = 0.0;

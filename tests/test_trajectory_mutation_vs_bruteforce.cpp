@@ -102,10 +102,10 @@ bool checkCommand(const SimulationSession& session, uint64_t sequence, CommandTy
 }
 int main() {
     System system;
-    system.addAtom(1, 1.008, {0.0, 0.0, 0.0}, {0.0, 0.04, 0.0});
-    system.addAtom(1, 1.008, {3.5, 0.0, 0.0}, {0.0, 0.04, 0.0});
-    system.addAtom(1, 1.008, {20.0, 0.0, 0.0}, {0.0, -0.04, 0.0});
-    system.addAtom(1, 1.008, {23.5, 0.0, 0.0}, {0.0, -0.04, 0.0});
+    system.addAtom(1, 0, {0.0, 0.0, 0.0}, {0.0, 0.04, 0.0});
+    system.addAtom(1, 0, {3.5, 0.0, 0.0}, {0.0, 0.04, 0.0});
+    system.addAtom(1, 0, {20.0, 0.0, 0.0}, {0.0, -0.04, 0.0});
+    system.addAtom(1, 0, {23.5, 0.0, 0.0}, {0.0, -0.04, 0.0});
     Calculator calculator(EPSILON, SIGMA, RCUT, RSKIN);
     Dynamics dynamics(calculator);
     SimulationSession session(system, dynamics);
@@ -125,12 +125,12 @@ int main() {
         CommandType expectedType = CommandType::AddAtom;
         uint64_t expectedAtomId = 0;
         if (step == 2001) {
-            sequence = session.queueAddAtom(1, 1.008, {40.0, 0.0, 0.0}, {0.0, 0.04, 0.0});
+            sequence = session.queueAddAtom(1, 0, {40.0, 0.0, 0.0}, {0.0, 0.04, 0.0});
             expectedType = CommandType::AddAtom;
             expectedAtomId = 5;
             checkMutation = true;
         } else if (step == 4001) {
-            sequence = session.queueAddAtom(1, 1.008, {43.5, 0.0, 0.0}, {0.0, 0.04, 0.0});
+            sequence = session.queueAddAtom(1, 0, {43.5, 0.0, 0.0}, {0.0, 0.04, 0.0});
             expectedType = CommandType::AddAtom;
             expectedAtomId = 6;
             checkMutation = true;

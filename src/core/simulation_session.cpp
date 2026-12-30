@@ -43,8 +43,8 @@ bool SimulationSession::initialize(double* potentialEnergy, double* kineticEnerg
     *kineticEnergy = ke;
     return true;
 }
-uint64_t SimulationSession::queueAddAtom(uint16_t Z, double mass, const Vec3& position, const Vec3& velocity, double charge) {
-    return commands_.enqueueAddAtom(Z, mass, position, velocity, charge);
+uint64_t SimulationSession::queueAddAtom(uint16_t Z, uint16_t N, const Vec3& position, const Vec3& velocity, double charge) {
+    return commands_.enqueueAddAtom(Z, N, position, velocity, charge);
 }
 uint64_t SimulationSession::queueRemoveAtom(uint64_t atomId) {
     return commands_.enqueueRemoveAtom(atomId);

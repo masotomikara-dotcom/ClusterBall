@@ -96,7 +96,7 @@ int main() {
         else if (i%4==1) velocity[i]={-0.018,0.0,0.0};
         else if (i%4==2) velocity[i]={0.0,0.014,0.0};
         else velocity[i]={0.0,-0.014,0.0};
-        system.addAtom(Atom(i,1,1.008,p));
+        system.addAtom(Atom(i,1,0,p));
     }
     NeighborList list(RCUT,SKIN);
     list.build(system);

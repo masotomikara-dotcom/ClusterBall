@@ -1,4 +1,5 @@
 #include "include/core/system.hpp"
+#include "include/core/atom_mass.hpp"
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
@@ -24,6 +25,8 @@ System::System(const std::vector<Atom>& atoms, Boundary boundary) : boundary_(bo
     const size_t n = atoms.size();
     atoms_.id.reserve(n);
     atoms_.Z.reserve(n);
+    atoms_.N.reserve(n);
+    atoms_.A.reserve(n);
     atoms_.mass.reserve(n);
     atoms_.posX.reserve(n);
     atoms_.posY.reserve(n);
@@ -50,6 +53,7 @@ System::System(const std::vector<Atom>& atoms, Boundary boundary) : boundary_(bo
 }
 void System::validateAtom(const Atom& atom) const {
     if (atom.Z < 1 || atom.Z > 118) throw std::invalid_argument("Invalid atomic number");
+    if (atom.N > 255 || atom.A != static_cast<uint16_t>(atom.Z + atom.N)) throw std::invalid_argument("Invalid isotope");
     if (!std::isfinite(atom.mass) || atom.mass <= 0.0) throw std::invalid_argument("Invalid atomic mass");
     if (!std::isfinite(atom.pos.x) || !std::isfinite(atom.pos.y) || !std::isfinite(atom.pos.z)) throw std::invalid_argument("Invalid atom position");
     if (!std::isfinite(atom.vel.x) || !std::isfinite(atom.vel.y) || !std::isfinite(atom.vel.z)) throw std::invalid_argument("Invalid atom velocity");
@@ -57,7 +61,7 @@ void System::validateAtom(const Atom& atom) const {
 }
 void System::validateStorage() const {
     const size_t n = atoms_.id.size();
-    if (atoms_.Z.size() != n || atoms_.mass.size() != n ||
+    if (atoms_.Z.size() != n || atoms_.N.size() != n || atoms_.A.size() != n || atoms_.mass.size() != n ||
         atoms_.posX.size() != n || atoms_.posY.size() != n || atoms_.posZ.size() != n ||
         atoms_.velX.size() != n || atoms_.velY.size() != n || atoms_.velZ.size() != n ||
         atoms_.forceX.size() != n || atoms_.forceY.size() != n || atoms_.forceZ.size() != n ||
@@ -68,6 +72,8 @@ void System::validateStorage() const {
 void System::reserveAtomSlot(size_t required) {
     reserveForAppend(atoms_.id, required);
     reserveForAppend(atoms_.Z, required);
+    reserveForAppend(atoms_.N, required);
+    reserveForAppend(atoms_.A, required);
     reserveForAppend(atoms_.mass, required);
     reserveForAppend(atoms_.posX, required);
     reserveForAppend(atoms_.posY, required);
@@ -87,6 +93,8 @@ void System::appendAtom(const Atom& atom) {
     reserveAtomSlot(size() + 1);
     atoms_.id.push_back(atom.id);
     atoms_.Z.push_back(atom.Z);
+    atoms_.N.push_back(atom.N);
+    atoms_.A.push_back(atom.A);
     atoms_.mass.push_back(atom.mass);
     atoms_.posX.push_back(atom.pos.x);
     atoms_.posY.push_back(atom.pos.y);
@@ -113,10 +121,12 @@ void System::addAtom(const Atom& atom) {
     updateNextAtomId(atom.id);
     ++structureVersion_;
 }
-uint64_t System::addAtom(uint16_t Z, double mass, const Vec3& position, const Vec3& velocity, double charge) {
+uint64_t System::addAtom(uint16_t Z, uint16_t N, const Vec3& position, const Vec3& velocity, double charge) {
     validateStorage();
+    double mass = 0.0;
+    if (!resolveAtomMass(Z, N, mass)) throw std::invalid_argument("Unknown isotope (Z, N), this warning is at system.cpp 127");
     const uint64_t id = nextAtomId_;
-    const Atom atom(id, Z, mass, position, velocity, charge);
+    const Atom atom(id, Z, N, mass, position, velocity, charge);
     appendAtom(atom);
     updateNextAtomId(id);
     ++structureVersion_;
@@ -132,6 +142,8 @@ bool System::removeAtom(uint64_t id) {
     };
     eraseAt(atoms_.id);
     eraseAt(atoms_.Z);
+    eraseAt(atoms_.N);
+    eraseAt(atoms_.A);
     eraseAt(atoms_.mass);
     eraseAt(atoms_.posX);
     eraseAt(atoms_.posY);

@@ -28,7 +28,7 @@ int main() {
         const Boundary boundary{BoundaryMode::Periodic,{box,box,box}};
         System system(boundary);
         for (std::size_t i=0;i<count;++i) {
-            system.addAtom(Atom(i,1,1.008,{
+            system.addAtom(Atom(i,1,0,{
                 unit(rng)*box,unit(rng)*box,unit(rng)*box
             }));
         }

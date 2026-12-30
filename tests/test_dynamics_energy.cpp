@@ -33,8 +33,8 @@ double referenceKineticEnergy(const AtomData& atoms) {
 }
 bool testEnergyConservation() {
     System system;
-    system.addAtom(Atom(1, 1, 1.008, {0.0, 0.0, 0.0}, {0.0, 0.0, 0.0}, 0.0));
-    system.addAtom(Atom(2, 1, 1.008, {3.5, 0.0, 0.0}, {0.0, 0.0, 0.0}, 0.0));
+    system.addAtom(Atom(1,1,0, {0.0, 0.0, 0.0}, {0.0, 0.0, 0.0}, 0.0));
+    system.addAtom(Atom(2,1,0, {3.5, 0.0, 0.0}, {0.0, 0.0, 0.0}, 0.0));
     Calculator calculator(EPSILON, SIGMA, RCUT, RSKIN);
     Dynamics dynamics(calculator);
     double pe = 0.0;

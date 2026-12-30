@@ -98,8 +98,8 @@ int main() {
     std::printf("500 atoms / 100 steps: %s\n",multiStepPass ? "PASS" : "FAIL");
     std::printf("500-atom rebuild count: %llu\n",static_cast<unsigned long long>(calculator.getNeighborRebuildCount()));
     System pairSystem;
-    pairSystem.addAtom(Atom(1,1,1.008,Vec3{0,0,0},Vec3{0,0,0},0));
-    pairSystem.addAtom(Atom(2,1,1.008,Vec3{9.2,0,0},Vec3{0,0,0},0));
+    pairSystem.addAtom(Atom(1,1,0,Vec3{0,0,0},Vec3{0,0,0},0));
+    pairSystem.addAtom(Atom(2,1,0,Vec3{9.2,0,0},Vec3{0,0,0},0));
     Calculator pairCalculator(EPSILON,SIGMA,RCUT,RSKIN);
     bool pairPass = true;
     bool enteredCutoff = false;

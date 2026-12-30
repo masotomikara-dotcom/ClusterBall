@@ -60,7 +60,7 @@ int main() {
         {5.0,12.0,5.0},{9.1,12.0,5.0}
     };
     for (std::size_t i=0;i<sizeof(positions)/sizeof(positions[0]);++i) {
-        system.addAtom(Atom(i,1,1.008,positions[i]));
+        system.addAtom(Atom(i,1,0,positions[i]));
     }
     NeighborList list(RCUT,SKIN);
     list.build(system);

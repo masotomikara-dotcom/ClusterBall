@@ -16,7 +16,7 @@ class SimulationSession {
 public:
     SimulationSession(System& system, Dynamics& dynamics);
     bool initialize(double* potentialEnergy, double* kineticEnergy);
-    uint64_t queueAddAtom(uint16_t Z, double mass, const Vec3& position, const Vec3& velocity = {}, double charge = 0.0);
+    uint64_t queueAddAtom(uint16_t Z, uint16_t N, const Vec3& position, const Vec3& velocity = {}, double charge = 0.0);
     uint64_t queueRemoveAtom(uint64_t atomId);
     bool processPendingCommands(double* potentialEnergy, double* kineticEnergy);
     bool retrySynchronization(double* potentialEnergy, double* kineticEnergy);

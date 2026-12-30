@@ -55,7 +55,7 @@ System SystemBuilder::build() const {
         Atom atom(
             static_cast<std::uint64_t>(i + 1),
             config_.Z,
-            1.008,
+            config_.N,
             positions[i],
             Vec3{0, 0, 0},
             0.0

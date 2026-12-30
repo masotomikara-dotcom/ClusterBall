@@ -6,11 +6,11 @@ uint64_t CommandQueue::enqueue(Command command) {
     pending_.push_back(command);
     return command.sequence;
 }
-uint64_t CommandQueue::enqueueAddAtom(uint16_t Z, double mass, const Vec3& position, const Vec3& velocity, double charge) {
+uint64_t CommandQueue::enqueueAddAtom(uint16_t Z, uint16_t N, const Vec3& position, const Vec3& velocity, double charge) {
     Command command;
     command.type = CommandType::AddAtom;
     command.Z = Z;
-    command.mass = mass;
+    command.N = N;
     command.position = position;
     command.velocity = velocity;
     command.charge = charge;
@@ -36,7 +36,7 @@ CommandBatchResult CommandQueue::executePending(System& system) {
         commandResult.type = command.type;
         if (command.type == CommandType::AddAtom) {
             try {
-                commandResult.atomId = system.addAtom(command.Z, command.mass, command.position, command.velocity, command.charge);
+                commandResult.atomId = system.addAtom(command.Z, command.N, command.position, command.velocity, command.charge);
                 commandResult.status = CommandStatus::Applied;
                 result.changed = true;
             } catch (...) {

@@ -28,7 +28,7 @@ struct CommandBatchResult {
 };
 class CommandQueue {
 public:
-    uint64_t enqueueAddAtom(uint16_t Z, double mass, const Vec3& position, const Vec3& velocity = {}, double charge = 0.0);
+    uint64_t enqueueAddAtom(uint16_t Z, uint16_t N, const Vec3& position, const Vec3& velocity = {}, double charge = 0.0);
     uint64_t enqueueRemoveAtom(uint64_t atomId);
     CommandBatchResult executePending(System& system);
     size_t pendingCount() const;
@@ -38,7 +38,7 @@ private:
         CommandType type = CommandType::AddAtom;
         uint64_t atomId = 0;
         uint16_t Z = 0;
-        double mass = 0.0;
+        uint16_t N = 0;
         Vec3 position{};
         Vec3 velocity{};
         double charge = 0.0;

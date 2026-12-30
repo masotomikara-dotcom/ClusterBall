@@ -15,6 +15,8 @@ struct Boundary {
 struct AtomData {
     std::vector<uint64_t> id;
     std::vector<uint16_t> Z;
+    std::vector<uint16_t> N;
+    std::vector<uint16_t> A;
     std::vector<double> mass;
     std::vector<double> posX, posY, posZ;
     std::vector<double> velX, velY, velZ;
@@ -27,7 +29,7 @@ public:
     System(Boundary boundary = {});
     System(const std::vector<Atom>& atoms, Boundary boundary = {});
     void addAtom(const Atom& atom);
-    uint64_t addAtom(uint16_t Z, double mass, const Vec3& position, const Vec3& velocity = {}, double charge = 0.0);
+    uint64_t addAtom(uint16_t Z, uint16_t N, const Vec3& position, const Vec3& velocity = {}, double charge = 0.0);
     bool removeAtom(uint64_t id);
     size_t size() const noexcept;
     uint64_t getStructureVersion() const noexcept;

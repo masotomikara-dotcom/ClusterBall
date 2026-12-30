@@ -67,7 +67,7 @@ bool runScenario(std::size_t count,unsigned seed,double density) {
     std::uniform_real_distribution<double> vel(-0.008,0.008);
     std::vector<Vec3> velocity(count);
     for (std::size_t i=0;i<count;++i) {
-        system.addAtom(Atom(i,1,1.008,{pos(rng),pos(rng),pos(rng)}));
+        system.addAtom(Atom(i,1,0,{pos(rng),pos(rng),pos(rng)}));
         velocity[i]={vel(rng),vel(rng),vel(rng)};
     }
     NeighborList list(RCUT,SKIN);

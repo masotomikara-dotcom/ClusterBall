@@ -61,7 +61,7 @@ int main(int argc,char** argv) {
     std::mt19937 rng(42);
     std::uniform_real_distribution<double> position(0.0,BOX);
     for (std::size_t i=0;i<ATOM_COUNT;++i) {
-        system.addAtom(Atom(i,1,1.008,{
+        system.addAtom(Atom(i,1,0,{
             position(rng),position(rng),position(rng)
         }));
     }

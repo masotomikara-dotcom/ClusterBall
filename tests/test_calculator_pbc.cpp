@@ -24,8 +24,8 @@ int main() {
     int passed=0,failed=0;
     const Boundary boundary{BoundaryMode::Periodic,{20.0,20.0,20.0}};
     System system(boundary);
-    system.addAtom(Atom(0,1,1.008,{0.5,10.0,10.0}));
-    system.addAtom(Atom(1,1,1.008,{17.0,10.0,10.0}));
+    system.addAtom(Atom(0,1,0,{0.5,10.0,10.0}));
+    system.addAtom(Atom(1,1,0,{17.0,10.0,10.0}));
     Calculator calculator(EPSILON,SIGMA,RCUT,SKIN);
     double energy=0.0;
     if (!calculator.calculate(system,&energy)) {

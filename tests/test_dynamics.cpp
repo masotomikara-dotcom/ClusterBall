@@ -23,8 +23,8 @@ void report(const char* name,bool passed,int& pass,int& fail) {
 }
 System makeSystem(double x1,double x2,double v1,double v2) {
     System system;
-    system.addAtom(Atom(1,1,1.008,{x1,0.0,0.0},{v1,0.0,0.0},0.0));
-    system.addAtom(Atom(2,1,1.008,{x2,0.0,0.0},{v2,0.0,0.0},0.0));
+    system.addAtom(Atom(1,1,0,{x1,0.0,0.0},{v1,0.0,0.0},0.0));
+    system.addAtom(Atom(2,1,0,{x2,0.0,0.0},{v2,0.0,0.0},0.0));
     return system;
 }
 bool testSuccessfulStep() {
@@ -33,7 +33,7 @@ bool testSuccessfulStep() {
     Dynamics dynamics(calculator);
     double pe=0.0,ke=0.0;
     if (!dynamics.initialize(system,&pe,&ke)) return false;
-    if (!near(pe,0.0) || !near(ke,0.0001008)) return false;
+    if (!near(pe,0.0) || !near(ke,0.000100782503191)) return false;
     if (!dynamics.step(system,0.5,&pe,&ke)) return false;
     const AtomData& a=system.data();
     return near(a.posX[0],0.05)
@@ -41,7 +41,7 @@ bool testSuccessfulStep() {
         && near(a.velX[0],0.1)
         && near(a.velX[1],-0.1)
         && near(pe,0.0)
-        && near(ke,0.0001008)
+        && near(ke,0.000100782503191)
         && dynamics.getStepCount()==1;
 }
 bool testRestoreAfterCalculatorFailure() {
