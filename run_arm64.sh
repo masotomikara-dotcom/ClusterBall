@@ -1,14 +1,18 @@
 #!/bin/sh
 set -eu
-SRC=/sdcard/ClusterBall
-case "${1:-}" in ''|--*) ;; *) SRC=$1; shift ;; esac
-export CXX="${CXX:-clang++}"
+SRC="${CLUSTERBALL_SOURCE:-/sdcard/ClusterBall}"
+if [ "${1:-}" != "" ] && [ -d "$1" ]; then
+    SRC=$1
+    shift
+fi
+CXX="${CXX:-clang++}"
 command -v "$CXX" >/dev/null 2>&1 || { echo "missing $CXX: run 'pkg install clang'"; exit 2; }
-command -v timeout >/dev/null 2>&1 || { echo "missing timeout: run 'pkg install coreutils'"; exit 2; }
-[ -f "$SRC/tests/test_thetest_files.cpp" ] || { echo "missing $SRC/tests/test_thetest_files.cpp (run termux-setup-storage if /sdcard is unreadable)"; exit 2; }
+command -v cmake >/dev/null 2>&1 || { echo "missing cmake: run 'pkg install cmake'"; exit 2; }
+command -v git >/dev/null 2>&1 || { echo "missing git: run 'pkg install git'"; exit 2; }
 OUT="$HOME/clusterball-build"
 mkdir -p "$OUT"
-cd "$SRC"
-echo "arch=$(uname -m) compiler=$("$CXX" --version | head -n 1)"
-"$CXX" -std=c++17 -O2 -I. src/core/*.cpp src/cal/*.cpp tests/test_thetest_files.cpp -pthread -o "$OUT/test_thetest_files"
-exec "$OUT/test_thetest_files" "$@"
+cd "$HOME"
+cmake -S "$SRC" -B "$OUT" -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER="$CXX" -DCLUSTERBALL_BUILD_TESTS=ON
+cmake --build "$OUT" --target clusterball clusterball_domain_tests clusterball_session_tests -j2
+ctest --test-dir "$OUT" --output-on-failure
+exec "$OUT/clusterball" "$@"
