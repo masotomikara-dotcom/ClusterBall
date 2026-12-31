@@ -1,7 +1,7 @@
 #include "include/initialization/velocity_initializer.hpp"
 #include "include/random/random_engine.hpp"
-#include "include/simulation/runtime.hpp"
-#include "include/simulation/state_store.hpp"
+#include "app/cli/runtime.hpp"
+#include "app/cli/state_store.hpp"
 #include "include/thermodynamics/temperature.hpp"
 #include "include/cal/calculator.hpp"
 #include <gtest/gtest.h>
