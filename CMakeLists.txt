@@ -56,7 +56,7 @@ if(CLUSTERBALL_BUILD_TESTS)
         GIT_SHALLOW TRUE
     )
     FetchContent_MakeAvailable(googletest)
-    add_executable(clusterball_domain_tests tests/unit/test_domains.cpp)
+    add_executable(clusterball_domain_tests tests/unit/test_domains.cpp app/cli/runtime.cpp app/cli/state_store.cpp)
     target_link_libraries(clusterball_domain_tests PRIVATE clusterball_core GTest::gtest_main)
     include(GoogleTest)
     gtest_discover_tests(clusterball_domain_tests)
