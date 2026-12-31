@@ -6,13 +6,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 include(FetchContent)
-FetchContent_Declare(
-    CLI11
-    GIT_REPOSITORY https://github.com/CLIUtils/CLI11.git
-    GIT_TAG v2.7.2
-    GIT_SHALLOW TRUE
-)
-FetchContent_MakeAvailable(CLI11)
 
 add_library(clusterball_core
     src/cal/calculator.cpp
@@ -31,17 +24,27 @@ add_library(clusterball_core
     src/random/random_engine.cpp
     src/initialization/velocity_initializer.cpp
     src/thermodynamics/temperature.cpp
-    src/simulation/runtime.cpp
-    src/simulation/state_store.cpp
 )
 target_include_directories(clusterball_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_features(clusterball_core PUBLIC cxx_std_17)
 
-add_executable(clusterball
-    app/cli/main.cpp
-    src/cli/commands.cpp
-)
-target_link_libraries(clusterball PRIVATE clusterball_core CLI11::CLI11)
+option(CLUSTERBALL_BUILD_CLI "Build the audit-only command line interface" OFF)
+if(CLUSTERBALL_BUILD_CLI)
+    FetchContent_Declare(
+        CLI11
+        GIT_REPOSITORY https://github.com/CLIUtils/CLI11.git
+        GIT_TAG v2.7.2
+        GIT_SHALLOW TRUE
+    )
+    FetchContent_MakeAvailable(CLI11)
+    add_executable(clusterball
+        app/cli/main.cpp
+        app/cli/commands.cpp
+        app/cli/runtime.cpp
+        app/cli/state_store.cpp
+    )
+    target_link_libraries(clusterball PRIVATE clusterball_core CLI11::CLI11)
+endif()
 
 option(CLUSTERBALL_BUILD_TESTS "Build ClusterBall unit and regression tests" OFF)
 if(CLUSTERBALL_BUILD_TESTS)
