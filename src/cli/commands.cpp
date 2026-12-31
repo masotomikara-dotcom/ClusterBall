@@ -327,6 +327,10 @@ int retrySynchronization(StateStore& store) {
     if (!acquireMutationLock(store, lock)) return 1;
     PersistedState state;
     if (!loadState(store, state)) return 1;
+    if (!state.initialized) {
+        std::cerr << "System is not initialized. Run clusterball init first.\\n";
+        return 1;
+    }
     Calculator calculator = makeCalculator();
     Dynamics dynamics(calculator);
     SimulationSession session(state.system, dynamics);
