@@ -1,22 +1,21 @@
-#include "commands.hpp"
+#include "include/cli/commands.hpp"
 #include "include/cal/calculator.hpp"
 #include "include/core/dynamics.hpp"
 #include "include/core/simulation_session.hpp"
 #include "include/initialization/velocity_initializer.hpp"
 #include "include/random/random_engine.hpp"
-#include "runtime.hpp"
-#include "state_store.hpp"
+#include "include/simulation/runtime.hpp"
+#include "include/simulation/state_store.hpp"
 #include "include/thermodynamics/temperature.hpp"
 #include <CLI/CLI.hpp>
 #include <algorithm>
 #include <cerrno>
 #include <cmath>
 #include <csignal>
+#include <cstdint>
+#include <cstdio>
 #include <cstdlib>
 #include <filesystem>
-#include <fstream>
-#include <iomanip>
-#include <iostream>
 #include <limits>
 #include <string>
 #include <sys/file.h>
@@ -31,6 +30,7 @@ constexpr double LJ_SIGMA = 3.0;
 constexpr double LJ_CUTOFF = 8.0;
 constexpr double LJ_SKIN = 1.0;
 volatile std::sig_atomic_t interrupted = 0;
+
 void handleSignal(int) {
     interrupted = 1;
 }
@@ -75,25 +75,28 @@ std::filesystem::path defaultStatePath() {
 bool prepareStore(const StateStore& store) {
     std::string error;
     if (store.prepare(error)) return true;
-    std::cerr << error << '\n';
+    std::fprintf(stderr, "%s\n", error.c_str());
     return false;
 }
 bool loadState(const StateStore& store, PersistedState& state) {
     std::string error;
     if (store.load(state, error)) return true;
-    std::cerr << error << '\n';
+    std::fprintf(stderr, "%s\n", error.c_str());
     return false;
 }
 bool saveState(const StateStore& store, const PersistedState& state) {
     std::string error;
     if (store.save(state, error)) return true;
-    std::cerr << error << '\n';
+    std::fprintf(stderr, "%s\n", error.c_str());
     return false;
 }
 bool acquireMutationLock(const StateStore& store, StateLock& lock) {
     if (lock.acquired()) return true;
-    if (lock.busy()) std::cerr << "Simulation is running; pause or stop it before changing the system.\n";
-    else std::cerr << "Cannot lock state file (errno=" << lock.error() << ").\n";
+    if (lock.busy()) {
+        std::fprintf(stderr, "Simulation is running; pause or stop it before changing the system.\n");
+    } else {
+        std::fprintf(stderr, "Cannot lock state file (errno=%d).\n", lock.error());
+    }
     return false;
 }
 Calculator makeCalculator() {
@@ -116,12 +119,12 @@ int addAtom(StateStore& store, std::uint16_t Z, std::uint16_t N, double x, doubl
     double pe = std::numeric_limits<double>::quiet_NaN();
     double ke = std::numeric_limits<double>::quiet_NaN();
     if (!session.processPendingCommands(&pe, &ke)) {
-        std::cerr << "Could not process add command.\n";
+        std::fprintf(stderr, "Could not process add command.\n");
         return 1;
     }
     const auto& results = session.getLastCommandResults();
     if (results.empty() || results.back().sequence != sequence || results.back().status != CommandStatus::Applied) {
-        std::cerr << "Atom add rejected. Check the isotope (Z, N), position and charge.\n";
+        std::fprintf(stderr, "Atom add rejected. Check the isotope (Z, N), position and charge.\n");
         return 1;
     }
     const std::uint64_t atomId = results.back().atomId;
@@ -129,7 +132,7 @@ int addAtom(StateStore& store, std::uint16_t Z, std::uint16_t N, double x, doubl
         AtomData& atoms = state.system.data();
         const auto found = std::find(atoms.id.begin(), atoms.id.end(), atomId);
         if (found == atoms.id.end()) {
-            std::cerr << "Added atom could not be located.\n";
+            std::fprintf(stderr, "Added atom could not be located.\n");
             return 1;
         }
         const std::size_t index = static_cast<std::size_t>(found - atoms.id.begin());
@@ -139,11 +142,14 @@ int addAtom(StateStore& store, std::uint16_t Z, std::uint16_t N, double x, doubl
     }
     if (state.initialized && !session.retrySynchronization(&pe, &ke)) {
         saveState(store, state);
-        std::cerr << "Atom was added, but the system could not be synchronized. Remove or correct the conflicting atom, then run retry.\n";
+        std::fprintf(stderr, "Atom was added, but the system could not be synchronized. Remove or correct the conflicting atom, then run retry.\n");
         return 1;
     }
     if (!saveState(store, state)) return 1;
-    std::cout << "Atom added: id=" << atomId << ", Z=" << Z << ", N=" << N << ".\n";
+    std::printf("Atom added: id=%llu, Z=%u, N=%u.\n",
+                static_cast<unsigned long long>(atomId),
+                static_cast<unsigned int>(Z),
+                static_cast<unsigned int>(N));
     return 0;
 }
 int removeAtom(StateStore& store, std::uint64_t atomId) {
@@ -159,21 +165,21 @@ int removeAtom(StateStore& store, std::uint64_t atomId) {
     double pe = std::numeric_limits<double>::quiet_NaN();
     double ke = std::numeric_limits<double>::quiet_NaN();
     if (!session.processPendingCommands(&pe, &ke)) {
-        std::cerr << "Could not process remove command.\n";
+        std::fprintf(stderr, "Could not process remove command.\n");
         return 1;
     }
     const auto& results = session.getLastCommandResults();
     if (results.empty() || results.back().status != CommandStatus::Applied) {
-        std::cerr << "Atom " << atomId << " was not found.\n";
+        std::fprintf(stderr, "Atom %llu was not found.\n", static_cast<unsigned long long>(atomId));
         return 1;
     }
     if (state.initialized && !session.retrySynchronization(&pe, &ke)) {
         saveState(store, state);
-        std::cerr << "Atom was removed, but synchronization still fails. Remove or correct the remaining conflicting atoms, then run retry.\n";
+        std::fprintf(stderr, "Atom was removed, but synchronization still fails. Remove or correct the remaining conflicting atoms, then run retry.\n");
         return 1;
     }
     if (!saveState(store, state)) return 1;
-    std::cout << "Atom removed: id=" << atomId << ".\n";
+    std::printf("Atom removed: id=%llu.\n", static_cast<unsigned long long>(atomId));
     return 0;
 }
 int initializeSystem(StateStore& store, double temperature, std::uint64_t seed) {
@@ -183,13 +189,13 @@ int initializeSystem(StateStore& store, double temperature, std::uint64_t seed) 
     PersistedState state;
     if (!loadState(store, state)) return 1;
     if (state.initialized) {
-        std::cerr << "System is already initialized.\n";
+        std::fprintf(stderr, "System is already initialized.\n");
         return 1;
     }
     RandomEngine random;
     random.seed(seed);
     if (!initializeVelocities(state.system, temperature, random)) {
-        std::cerr << "Velocity initialization failed. T > 0 requires at least two atoms; all masses must be finite and positive.\n";
+        std::fprintf(stderr, "Velocity initialization failed. T > 0 requires at least two atoms; all masses must be finite and positive.\n");
         return 1;
     }
     Calculator calculator = makeCalculator();
@@ -198,29 +204,32 @@ int initializeSystem(StateStore& store, double temperature, std::uint64_t seed) 
     double pe = 0.0;
     double ke = 0.0;
     if (!session.initialize(&pe, &ke)) {
-        std::cerr << "Dynamics initialization failed. Check atom geometry and overlap.\n";
+        std::fprintf(stderr, "Dynamics initialization failed. Check atom geometry and overlap.\n");
         return 1;
     }
     state.initialized = true;
     state.seed = seed;
     if (!saveState(store, state)) return 1;
-    std::cout << std::fixed << std::setprecision(6)
-              << "Initialized at T=" << calculateTemperature(state.system, ke)
-              << " K | PE=" << pe << " kJ/mol | KE=" << ke << " kJ/mol | seed=" << seed << ".\n";
+    std::printf("Initialized at T=%.6f K | PE=%.6f kJ/mol | KE=%.6f kJ/mol | seed=%llu.\n",
+                calculateTemperature(state.system, ke), pe, ke,
+                static_cast<unsigned long long>(seed));
     return 0;
 }
 int startSimulation(StateStore& store, double dt) {
     if (!prepareStore(store)) return 1;
     StateLock lock(store.lockPath());
     if (!lock.acquired()) {
-        if (lock.busy()) std::cerr << "Simulation is already running.\n";
-        else std::cerr << "Cannot lock state file (errno=" << lock.error() << ").\n";
+        if (lock.busy()) {
+            std::fprintf(stderr, "Simulation is already running.\n");
+        } else {
+            std::fprintf(stderr, "Cannot lock state file (errno=%d).\n", lock.error());
+        }
         return 1;
     }
     PersistedState state;
     if (!loadState(store, state)) return 1;
     if (!state.initialized) {
-        std::cerr << "Initialize the system first: clusterball init --temperature K.\n";
+        std::fprintf(stderr, "Initialize the system first: clusterball init --temperature K.\n");
         return 1;
     }
     Calculator calculator = makeCalculator();
@@ -229,12 +238,12 @@ int startSimulation(StateStore& store, double dt) {
     double pe = 0.0;
     double ke = 0.0;
     if (!session.initialize(&pe, &ke)) {
-        std::cerr << "Dynamics initialization failed. Check the persisted system state.\n";
+        std::fprintf(stderr, "Dynamics initialization failed. Check the persisted system state.\n");
         return 1;
     }
     std::string error;
     if (!store.clearControl(error)) {
-        std::cerr << error << '\n';
+        std::fprintf(stderr, "%s\n", error.c_str());
         return 1;
     }
     interrupted = 0;
@@ -258,34 +267,41 @@ int startSimulation(StateStore& store, double dt) {
         });
     session.pause();
     const bool saved = saveState(store, state);
-    if (checkpointFailed) std::cerr << "Checkpoint failed: " << checkpointError << '\n';
+    if (checkpointFailed) {
+        std::fprintf(stderr, "Checkpoint failed: %s\n", checkpointError.c_str());
+    }
     if (!saved) return 1;
     if (result.failed || checkpointFailed) {
-        std::cerr << "Simulation paused after an integration or storage failure at " << result.steps << " completed steps.\n";
+        std::fprintf(stderr, "Simulation paused after an integration or storage failure at %llu completed steps.\n",
+                     static_cast<unsigned long long>(result.steps));
         return 1;
     }
-    if (control == 'S') std::cout << "Simulation stopped after " << result.steps << " steps.\n";
-    else if (control == 'P') std::cout << "Simulation paused after " << result.steps << " steps.\n";
-    else std::cout << "Simulation interrupted after " << result.steps << " steps.\n";
+    if (control == 'S') {
+        std::printf("Simulation stopped after %llu steps.\n", static_cast<unsigned long long>(result.steps));
+    } else if (control == 'P') {
+        std::printf("Simulation paused after %llu steps.\n", static_cast<unsigned long long>(result.steps));
+    } else {
+        std::printf("Simulation interrupted after %llu steps.\n", static_cast<unsigned long long>(result.steps));
+    }
     return 0;
 }
 int requestPause(StateStore& store, char command) {
     if (!prepareStore(store)) return 1;
     StateLock lock(store.lockPath());
     if (lock.acquired()) {
-        std::cerr << "Simulation is not running.\n";
+        std::fprintf(stderr, "Simulation is not running.\n");
         return 1;
     }
     if (!lock.busy()) {
-        std::cerr << "Cannot inspect simulation lock (errno=" << lock.error() << ").\n";
+        std::fprintf(stderr, "Cannot inspect simulation lock (errno=%d).\n", lock.error());
         return 1;
     }
     std::string error;
     if (!store.requestControl(command, error)) {
-        std::cerr << error << '\n';
+        std::fprintf(stderr, "%s\n", error.c_str());
         return 1;
     }
-    std::cout << (command == 'P' ? "Pause" : "Stop") << " requested.\n";
+    std::printf("%s requested.\n", command == 'P' ? "Pause" : "Stop");
     return 0;
 }
 int stepSimulation(StateStore& store, double dt, std::uint64_t count) {
@@ -295,7 +311,7 @@ int stepSimulation(StateStore& store, double dt, std::uint64_t count) {
     PersistedState state;
     if (!loadState(store, state)) return 1;
     if (!state.initialized) {
-        std::cerr << "Initialize the system before stepping.\n";
+        std::fprintf(stderr, "Initialize the system before stepping.\n");
         return 1;
     }
     Calculator calculator = makeCalculator();
@@ -304,7 +320,7 @@ int stepSimulation(StateStore& store, double dt, std::uint64_t count) {
     double pe = 0.0;
     double ke = 0.0;
     if (!session.initialize(&pe, &ke)) {
-        std::cerr << "Dynamics initialization failed.\n";
+        std::fprintf(stderr, "Dynamics initialization failed.\n");
         return 1;
     }
     session.start();
@@ -315,10 +331,13 @@ int stepSimulation(StateStore& store, double dt, std::uint64_t count) {
     session.pause();
     if (!saveState(store, state)) return 1;
     if (completed != count) {
-        std::cerr << "Integration failed after " << completed << " of " << count << " requested steps.\n";
+        std::fprintf(stderr, "Integration failed after %llu of %llu requested steps.\n",
+                     static_cast<unsigned long long>(completed),
+                     static_cast<unsigned long long>(count));
         return 1;
     }
-    std::cout << "Advanced " << completed << " steps | PE=" << pe << " kJ/mol | KE=" << ke << " kJ/mol.\n";
+    std::printf("Advanced %llu steps | PE=%.6f kJ/mol | KE=%.6f kJ/mol.\n",
+                static_cast<unsigned long long>(completed), pe, ke);
     return 0;
 }
 int retrySynchronization(StateStore& store) {
@@ -328,7 +347,7 @@ int retrySynchronization(StateStore& store) {
     PersistedState state;
     if (!loadState(store, state)) return 1;
     if (!state.initialized) {
-        std::cerr << "System is not initialized. Run clusterball init first.\n";
+        std::fprintf(stderr, "System is not initialized. Run clusterball init first.\n");
         return 1;
     }
     Calculator calculator = makeCalculator();
@@ -337,20 +356,23 @@ int retrySynchronization(StateStore& store) {
     double pe = 0.0;
     double ke = 0.0;
     if (!session.retrySynchronization(&pe, &ke)) {
-        std::cerr << "Synchronization failed. Check positions and overlapping atoms.\n";
+        std::fprintf(stderr, "Synchronization failed. Check positions and overlapping atoms.\n");
         return 1;
     }
     state.initialized = true;
     if (!saveState(store, state)) return 1;
-    std::cout << "Synchronization restored. PE=" << pe << " kJ/mol | KE=" << ke << " kJ/mol.\n";
+    std::printf("Synchronization restored. PE=%.6f kJ/mol | KE=%.6f kJ/mol.\n", pe, ke);
     return 0;
 }
 int showState(StateStore& store) {
     if (!prepareStore(store)) return 1;
     PersistedState state;
     if (!loadState(store, state)) return 1;
-    std::cout << "ClusterBall | Molecular Dynamics\n";
-    std::cout << "Atoms: " << state.system.size() << " | Initialized: " << (state.initialized ? "yes" : "no") << " | Seed: " << state.seed << '\n';
+    std::printf("ClusterBall | Molecular Dynamics\n");
+    std::printf("Atoms: %zu | Initialized: %s | Seed: %llu\n",
+                state.system.size(),
+                state.initialized ? "yes" : "no",
+                static_cast<unsigned long long>(state.seed));
     if (state.initialized) {
         Calculator calculator = makeCalculator();
         Dynamics dynamics(calculator);
@@ -358,31 +380,28 @@ int showState(StateStore& store) {
         double pe = 0.0;
         double ke = 0.0;
         if (session.initialize(&pe, &ke)) {
-            std::cout << std::fixed << std::setprecision(8)
-                      << "PE: " << pe << " kJ/mol | KE: " << ke << " kJ/mol | T: "
-                      << calculateTemperature(state.system, ke) << " K\n";
+            std::printf("PE: %.8f kJ/mol | KE: %.8f kJ/mol | T: %.8f K\n",
+                        pe, ke, calculateTemperature(state.system, ke));
         } else {
-            std::cout << "Energy: unavailable (synchronization error)\n";
+            std::printf("Energy: unavailable (synchronization error)\n");
         }
     }
     const AtomData& atoms = state.system.data();
-    std::cout << "ID       Z    N    Mass[u]       X[A]          Y[A]          Z[A]          Vx            Vy            Vz            Charge\n";
+    std::printf("ID       Z    N    Mass[u]       X[A]          Y[A]          Z[A]          Vx            Vy            Vz            Charge\n");
     for (std::size_t i = 0; i < state.system.size(); ++i) {
-        std::cout << std::setw(8) << atoms.id[i] << ' '
-                  << std::setw(4) << atoms.Z[i] << ' '
-                  << std::setw(4) << atoms.N[i] << ' '
-                  << std::fixed << std::setprecision(6) << std::setw(11) << atoms.mass[i] << ' '
-                  << std::setw(13) << atoms.posX[i] << ' '
-                  << std::setw(13) << atoms.posY[i] << ' '
-                  << std::setw(13) << atoms.posZ[i] << ' '
-                  << std::setw(13) << atoms.velX[i] << ' '
-                  << std::setw(13) << atoms.velY[i] << ' '
-                  << std::setw(13) << atoms.velZ[i] << ' '
-                  << std::setw(11) << atoms.charge[i] << '\n';
+        std::printf("%8llu %4u %4u %11.6f %13.6f %13.6f %13.6f %13.6f %13.6f %13.6f %11.6f\n",
+                    static_cast<unsigned long long>(atoms.id[i]),
+                    static_cast<unsigned int>(atoms.Z[i]),
+                    static_cast<unsigned int>(atoms.N[i]),
+                    atoms.mass[i],
+                    atoms.posX[i], atoms.posY[i], atoms.posZ[i],
+                    atoms.velX[i], atoms.velY[i], atoms.velZ[i],
+                    atoms.charge[i]);
     }
     return 0;
 }
 }
+
 int run(int argc, char** argv) {
     StateStore store(defaultStatePath());
     CLI::App app{"ClusterBall molecular dynamics command line"};
