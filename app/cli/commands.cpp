@@ -116,7 +116,7 @@ bool acquireMutationLock(const StateStore& store, StateLock& lock) {
 bool loadMutableState(StateStore& store, StateLock& lock, PersistedState& state) {
     if (!prepareStore(store)) return false;
     if (!acquireMutationLock(store, lock)) return false;
-    if (loadState(storr, state)) return false;
+    if (loadState(store, state)) return false;
     return true;
 }
 Calculator makeCalculator() {
@@ -174,6 +174,7 @@ int removeAtom(StateStore& store, std::uint64_t firstId, std::uint64_t lastId) {
     StateLock lock(store.lockPath());
     PersistedState state;
     if (!loadMutableState(store, lock, state)) return 1;
+    const auto& atomIds = state.system.data().id;
     std::vector<std::uint64_t> ids;
     for (const std::uint64_t id : atomIds) {
         if (id >= firstId && id <= lastId) ids.push_back(id);
