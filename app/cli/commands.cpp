@@ -1,4 +1,4 @@
-#include "include/cli/commands.hpp"
+#include "commands.hpp"
 #include "include/cal/calculator.hpp"
 #include "include/core/dynamics.hpp"
 #include "include/core/simulation_session.hpp"
@@ -264,6 +264,20 @@ int startSimulation(StateStore& store, double dt) {
         },
         [&](double, double) {
             if (!store.save(state, checkpointError)) checkpointFailed = true;
+            }, 
+            10000, [&] (std::uint64_t steps, double pe, double ke) {
+                using namespace std;
+                printf("\033[2J\033[H");
+                printf("ClusterBall – Molecular Dynamics\n");
+                printf("State: Running\n");
+                printf("Steps: %llu\n ", static_cast<unsigned long long>(steps));
+                printf("Simulation time: %.6f ps \n", steps * dt);
+                printf("Atoms: %zu\n", state.system.size());
+                printf("PE: %.8f kJ/mol\n", pe);
+                printf("KE: %.8f kJ/mol\n", ke);
+                printf("Temperature: %.8f K\n", calculateTemperature(state.system.ke));
+                printf("Ctrl + C to interrupt\n");
+                std::flush(stdout);
         });
     session.pause();
     const bool saved = saveState(store, state);
