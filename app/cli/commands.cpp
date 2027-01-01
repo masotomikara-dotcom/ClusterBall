@@ -524,7 +524,7 @@ int run(int argc, char** argv) {
             if (!loadState(store, state)) return 1;
             const auto& atomIds = state.system.data().id;
             for (const auto id : atomIds) {
-                std::printf("%llu", static_cast<unsigned long long>(id));
+                std::printf("%llu, ", static_cast<unsigned long long>(id));
             }
             std::printf("\n");
             return 1;
