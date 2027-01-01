@@ -113,16 +113,20 @@ bool acquireMutationLock(const StateStore& store, StateLock& lock) {
     }
     return false;
 }
+bool loadMutableState(StateStore& store, StateLock& lock, PersistedState& state) {
+    if (!prepareStore(store)) return false;
+    if (!acquireMutationLock(store, lock)) return false;
+    if (loadState(storr, state)) return false;
+    return true;
+}
 Calculator makeCalculator() {
     return Calculator(LJ_EPSILON, LJ_SIGMA, LJ_CUTOFF, LJ_SKIN);
 }
 int addAtom(StateStore& store, std::uint16_t Z, std::uint16_t N, double x, double y, double z,
-            const std::vector<double>& velocity, double charge, const std::vector<int>& dipole) {
-    if (!prepareStore(store)) return 1;
+    const std::vector<double>& velocity, double charge, const std::vector<int>& dipole) {
     StateLock lock(store.lockPath());
-    if (!acquireMutationLock(store, lock)) return 1;
     PersistedState state;
-    if (!loadState(store, state)) return 1;
+    if (!loadMutableState(store, lock, state)) return 1;
     Calculator calculator = makeCalculator();
     Dynamics dynamics(calculator);
     SimulationSession session(state.system, dynamics);
@@ -167,12 +171,9 @@ int addAtom(StateStore& store, std::uint16_t Z, std::uint16_t N, double x, doubl
     return 0;
 }
 int removeAtom(StateStore& store, std::uint64_t firstId, std::uint64_t lastId) {
-    if (!prepareStore(store)) return 1;
     StateLock lock(store.lockPath());
-    if (!acquireMutationLock(store, lock)) return 1;
     PersistedState state;
-    if (!loadState(store, state)) return 1;
-    const auto atomIds = state.system.data().id;
+    if (!loadMutableState(store, lock, state)) return 1;
     std::vector<std::uint64_t> ids;
     for (const std::uint64_t id : atomIds) {
         if (id >= firstId && id <= lastId) ids.push_back(id);
@@ -205,21 +206,20 @@ int removeAtom(StateStore& store, std::uint64_t firstId, std::uint64_t lastId) {
         }
     }
     if (state.initialized && !session.retrySynchronization(&pe, &ke)) {
+        saveState(store, state);
         std::fprintf(stderr, "Atoms removed but synchronization failed, try retry after correcting the remaining system");
         return 1;
         }
-        if (saveState(store, state)) return 1;
+        if (!saveState(store, state)) return 1;
         const std::uint64_t total = lastId - firstId + 1;
         std::printf("Removed: %zu atoms | missing Ids: %llu\n", ids.size(),
         static_cast<unsigned long long>(total - ids.size()));
         return 0;
 }
 int initializeSystem(StateStore& store, double temperature, std::uint64_t seed) {
-    if (!prepareStore(store)) return 1;
     StateLock lock(store.lockPath());
-    if (!acquireMutationLock(store, lock)) return 1;
     PersistedState state;
-    if (!loadState(store, state)) return 1;
+    if (!loadMutableState(store, lock, state)) return 1;
     if (state.initialized) {
         std::fprintf(stderr, "System is already initialized.\n");
         return 1;
@@ -366,11 +366,9 @@ int requestPause(StateStore& store, char command) {
     return 0;
 }
 int stepSimulation(StateStore& store, double dt, std::uint64_t count) {
-    if (!prepareStore(store)) return 1;
     StateLock lock(store.lockPath());
-    if (!acquireMutationLock(store, lock)) return 1;
     PersistedState state;
-    if (!loadState(store, state)) return 1;
+    if (!loadMutableState(store, lock, state)) return 1;
     if (!state.initialized) {
         std::fprintf(stderr, "Initialize the system before stepping.\n");
         return 1;
@@ -402,11 +400,9 @@ int stepSimulation(StateStore& store, double dt, std::uint64_t count) {
     return 0;
 }
 int retrySynchronization(StateStore& store) {
-    if (!prepareStore(store)) return 1;
     StateLock lock(store.lockPath());
-    if (!acquireMutationLock(store, lock)) return 1;
     PersistedState state;
-    if (!loadState(store, state)) return 1;
+    if (!loadMutableState(store, lock, state)) return 1;
     if (!state.initialized) {
         std::fprintf(stderr, "System is not initialized. Run clusterball init first.\n");
         return 1;
