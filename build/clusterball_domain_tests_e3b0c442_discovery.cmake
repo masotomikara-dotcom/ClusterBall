@@ -1,0 +1,20 @@
+include("/data/data/com.termux/files/usr/share/cmake-4.5/Modules/GoogleTestAddTests.cmake")
+gtest_discover_tests_impl(
+  TEST_TARGET [==[clusterball_domain_tests]==]
+  TEST_EXECUTABLE [==[/data/data/com.termux/files/home/ClusterBall/build/clusterball_domain_tests]==]
+  TEST_EXECUTOR [==[]==]
+  TEST_WORKING_DIR [==[/data/data/com.termux/files/home/ClusterBall/build]==]
+  TEST_EXTRA_ARGS [==[]==]
+  TEST_PROPERTIES [==[]==]
+  TEST_PREFIX [==[]==]
+  TEST_SUFFIX [==[]==]
+  TEST_FILTER [==[]==]
+  NO_PRETTY_TYPES [==[FALSE]==]
+  NO_PRETTY_VALUES [==[FALSE]==]
+  TEST_LIST [==[clusterball_domain_tests_TESTS]==]
+  CTEST_FILE [==[/data/data/com.termux/files/home/ClusterBall/build/clusterball_domain_tests_e3b0c442_tests.cmake]==]
+  TEST_DISCOVERY_TIMEOUT [==[5]==]
+  TEST_DISCOVERY_EXTRA_ARGS [==[]==]
+  TEST_XML_OUTPUT_DIR [==[]==]
+  TEST_JSON_OUTPUT_DIR [==[/data/data/com.termux/files/home/ClusterBall/build]==]
+)

@@ -1,0 +1,154 @@
+Start testing: Jan 01 13:52 +07
+----------------------------------------------------------
+1/6 Testing: RandomEngine.SameSeedProducesSameSequence
+1/6 Test: RandomEngine.SameSeedProducesSameSequence
+Command: "/data/data/com.termux/files/home/ClusterBall/build/clusterball_domain_tests" "--gtest_filter=RandomEngine.SameSeedProducesSameSequence" "--gtest_also_run_disabled_tests"
+Directory: /data/data/com.termux/files/home/ClusterBall/build
+"RandomEngine.SameSeedProducesSameSequence" start time: Jan 01 13:52 +07
+Output:
+----------------------------------------------------------
+Running main() from /data/data/com.termux/files/home/ClusterBall/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = RandomEngine.SameSeedProducesSameSequence
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RandomEngine
+[ RUN      ] RandomEngine.SameSeedProducesSameSequence
+[       OK ] RandomEngine.SameSeedProducesSameSequence (0 ms)
+[----------] 1 test from RandomEngine (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"RandomEngine.SameSeedProducesSameSequence" end time: Jan 01 13:52 +07
+"RandomEngine.SameSeedProducesSameSequence" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/6 Testing: VelocityInitializer.ZeroTemperatureClearsAllVelocities
+2/6 Test: VelocityInitializer.ZeroTemperatureClearsAllVelocities
+Command: "/data/data/com.termux/files/home/ClusterBall/build/clusterball_domain_tests" "--gtest_filter=VelocityInitializer.ZeroTemperatureClearsAllVelocities" "--gtest_also_run_disabled_tests"
+Directory: /data/data/com.termux/files/home/ClusterBall/build
+"VelocityInitializer.ZeroTemperatureClearsAllVelocities" start time: Jan 01 13:52 +07
+Output:
+----------------------------------------------------------
+Running main() from /data/data/com.termux/files/home/ClusterBall/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = VelocityInitializer.ZeroTemperatureClearsAllVelocities
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from VelocityInitializer
+[ RUN      ] VelocityInitializer.ZeroTemperatureClearsAllVelocities
+[       OK ] VelocityInitializer.ZeroTemperatureClearsAllVelocities (0 ms)
+[----------] 1 test from VelocityInitializer (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"VelocityInitializer.ZeroTemperatureClearsAllVelocities" end time: Jan 01 13:52 +07
+"VelocityInitializer.ZeroTemperatureClearsAllVelocities" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/6 Testing: VelocityInitializer.PositiveTemperatureSetsTargetAndRemovesCenterOfMassMotion
+3/6 Test: VelocityInitializer.PositiveTemperatureSetsTargetAndRemovesCenterOfMassMotion
+Command: "/data/data/com.termux/files/home/ClusterBall/build/clusterball_domain_tests" "--gtest_filter=VelocityInitializer.PositiveTemperatureSetsTargetAndRemovesCenterOfMassMotion" "--gtest_also_run_disabled_tests"
+Directory: /data/data/com.termux/files/home/ClusterBall/build
+"VelocityInitializer.PositiveTemperatureSetsTargetAndRemovesCenterOfMassMotion" start time: Jan 01 13:52 +07
+Output:
+----------------------------------------------------------
+Running main() from /data/data/com.termux/files/home/ClusterBall/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = VelocityInitializer.PositiveTemperatureSetsTargetAndRemovesCenterOfMassMotion
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from VelocityInitializer
+[ RUN      ] VelocityInitializer.PositiveTemperatureSetsTargetAndRemovesCenterOfMassMotion
+[       OK ] VelocityInitializer.PositiveTemperatureSetsTargetAndRemovesCenterOfMassMotion (0 ms)
+[----------] 1 test from VelocityInitializer (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"VelocityInitializer.PositiveTemperatureSetsTargetAndRemovesCenterOfMassMotion" end time: Jan 01 13:52 +07
+"VelocityInitializer.PositiveTemperatureSetsTargetAndRemovesCenterOfMassMotion" time elapsed: 00:00:00
+----------------------------------------------------------
+
+4/6 Testing: StateStore.RoundTripsAtomDataAndInitializationMetadata
+4/6 Test: StateStore.RoundTripsAtomDataAndInitializationMetadata
+Command: "/data/data/com.termux/files/home/ClusterBall/build/clusterball_domain_tests" "--gtest_filter=StateStore.RoundTripsAtomDataAndInitializationMetadata" "--gtest_also_run_disabled_tests"
+Directory: /data/data/com.termux/files/home/ClusterBall/build
+"StateStore.RoundTripsAtomDataAndInitializationMetadata" start time: Jan 01 13:52 +07
+Output:
+----------------------------------------------------------
+Running main() from /data/data/com.termux/files/home/ClusterBall/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = StateStore.RoundTripsAtomDataAndInitializationMetadata
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from StateStore
+[ RUN      ] StateStore.RoundTripsAtomDataAndInitializationMetadata
+[       OK ] StateStore.RoundTripsAtomDataAndInitializationMetadata (0 ms)
+[----------] 1 test from StateStore (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"StateStore.RoundTripsAtomDataAndInitializationMetadata" end time: Jan 01 13:52 +07
+"StateStore.RoundTripsAtomDataAndInitializationMetadata" time elapsed: 00:00:00
+----------------------------------------------------------
+
+5/6 Testing: SimulationRuntime.RunningStatePerformsRepeatedIntegrationSteps
+5/6 Test: SimulationRuntime.RunningStatePerformsRepeatedIntegrationSteps
+Command: "/data/data/com.termux/files/home/ClusterBall/build/clusterball_domain_tests" "--gtest_filter=SimulationRuntime.RunningStatePerformsRepeatedIntegrationSteps" "--gtest_also_run_disabled_tests"
+Directory: /data/data/com.termux/files/home/ClusterBall/build
+"SimulationRuntime.RunningStatePerformsRepeatedIntegrationSteps" start time: Jan 01 13:52 +07
+Output:
+----------------------------------------------------------
+Running main() from /data/data/com.termux/files/home/ClusterBall/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = SimulationRuntime.RunningStatePerformsRepeatedIntegrationSteps
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from SimulationRuntime
+[ RUN      ] SimulationRuntime.RunningStatePerformsRepeatedIntegrationSteps
+[       OK ] SimulationRuntime.RunningStatePerformsRepeatedIntegrationSteps (0 ms)
+[----------] 1 test from SimulationRuntime (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"SimulationRuntime.RunningStatePerformsRepeatedIntegrationSteps" end time: Jan 01 13:52 +07
+"SimulationRuntime.RunningStatePerformsRepeatedIntegrationSteps" time elapsed: 00:00:00
+----------------------------------------------------------
+
+6/6 Testing: clusterball_session_tests
+6/6 Test: clusterball_session_tests
+Command: "/data/data/com.termux/files/home/ClusterBall/build/clusterball_session_tests"
+Directory: /data/data/com.termux/files/home/ClusterBall/build
+"clusterball_session_tests" start time: Jan 01 13:52 +07
+Output:
+----------------------------------------------------------
+[PASS] SimulationSession command boundary and recovery
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"clusterball_session_tests" end time: Jan 01 13:52 +07
+"clusterball_session_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Jan 01 13:52 +07

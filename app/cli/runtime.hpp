@@ -10,5 +10,5 @@ struct RuntimeResult {
     bool stopRequested = false;
     bool failed = false;
 };
-RuntimeResult runContinuous(SimulationSession& session, double dt, const std::function<bool()>& shouldStop, const std::function<void(double, double)>& checkpoint, std::uint64_t checkpointInterval = 10000);
+RuntimeResult runContinuous(SimulationSession& session, double dt, const std::function<bool()>& shouldStop, const std::function<void(double, double)>& checkpoint, std::uint64_t checkpointInterval = 10000, const std::function<void(std::uint64_t, double, double)>& progress = {});
 }

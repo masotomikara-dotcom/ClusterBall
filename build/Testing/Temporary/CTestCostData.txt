@@ -1,0 +1,8 @@
+clusterball_domain_tests_NOT_BUILT 0 0
+clusterball_session_tests 4 0.00420642
+RandomEngine.SameSeedProducesSameSequence 2 0.00896648
+VelocityInitializer.ZeroTemperatureClearsAllVelocities 2 0.00756068
+VelocityInitializer.PositiveTemperatureSetsTargetAndRemovesCenterOfMassMotion 2 0.008847
+StateStore.RoundTripsAtomDataAndInitializationMetadata 2 0.0100415
+SimulationRuntime.RunningStatePerformsRepeatedIntegrationSteps 2 0.00649753
+---

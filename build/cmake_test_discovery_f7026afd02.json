@@ -1,0 +1,55 @@
+{
+  "tests": 5,
+  "name": "AllTests",
+  "testsuites": [
+    {
+      "name": "RandomEngine",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "SameSeedProducesSameSequence",
+          "file": "\/data\/data\/com.termux\/files\/home\/ClusterBall\/tests\/unit\/test_domains.cpp",
+          "line": 12
+        }
+      ]
+    },
+    {
+      "name": "VelocityInitializer",
+      "tests": 2,
+      "testsuite": [
+        {
+          "name": "ZeroTemperatureClearsAllVelocities",
+          "file": "\/data\/data\/com.termux\/files\/home\/ClusterBall\/tests\/unit\/test_domains.cpp",
+          "line": 19
+        },
+        {
+          "name": "PositiveTemperatureSetsTargetAndRemovesCenterOfMassMotion",
+          "file": "\/data\/data\/com.termux\/files\/home\/ClusterBall\/tests\/unit\/test_domains.cpp",
+          "line": 30
+        }
+      ]
+    },
+    {
+      "name": "StateStore",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "RoundTripsAtomDataAndInitializationMetadata",
+          "file": "\/data\/data\/com.termux\/files\/home\/ClusterBall\/tests\/unit\/test_domains.cpp",
+          "line": 48
+        }
+      ]
+    },
+    {
+      "name": "SimulationRuntime",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "RunningStatePerformsRepeatedIntegrationSteps",
+          "file": "\/data\/data\/com.termux\/files\/home\/ClusterBall\/tests\/unit\/test_domains.cpp",
+          "line": 73
+        }
+      ]
+    }
+  ]
+}

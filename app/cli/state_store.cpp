@@ -221,3 +221,4 @@ bool StateStore::clearControl(std::string& error) const {
     std::filesystem::remove(temporary, ec);
     return true;
 }
+}

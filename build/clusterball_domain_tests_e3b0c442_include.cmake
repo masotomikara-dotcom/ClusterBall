@@ -1,0 +1,5 @@
+if(EXISTS "/data/data/com.termux/files/home/ClusterBall/build/clusterball_domain_tests_e3b0c442_tests.cmake")
+  include("/data/data/com.termux/files/home/ClusterBall/build/clusterball_domain_tests_e3b0c442_tests.cmake")
+else()
+  add_test(clusterball_domain_tests_NOT_BUILT clusterball_domain_tests_NOT_BUILT)
+endif()

@@ -1,0 +1,1 @@
+/data/data/com.termux/files/usr/bin/c++ -O2 -g -DNDEBUG -Xlinker --dependency-file=CMakeFiles/clusterball_session_tests.dir/link.d CMakeFiles/clusterball_session_tests.dir/tests/test_simulation_session.cpp.o -o clusterball_session_tests  libclusterball_core.a

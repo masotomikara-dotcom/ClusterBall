@@ -4,8 +4,8 @@
 #include "include/core/simulation_session.hpp"
 #include "include/initialization/velocity_initializer.hpp"
 #include "include/random/random_engine.hpp"
-#include "include/simulation/runtime.hpp"
-#include "include/simulation/state_store.hpp"
+#include "runtime.hpp"
+#include "state_store.hpp"
 #include "include/thermodynamics/temperature.hpp"
 #include <CLI/CLI.hpp>
 #include <algorithm>
@@ -22,6 +22,7 @@
 #include <fcntl.h>
 #include <unistd.h>
 #include <vector>
+#include <charconv>
 
 namespace cb::cli {
 namespace {
@@ -33,6 +34,19 @@ volatile std::sig_atomic_t interrupted = 0;
 
 void handleSignal(int) {
     interrupted = 1;
+}
+bool parseIdRange(const std::string& value, std::uint64_t& first, std::uint64_t& last) {
+    const std::size_t separator = value.find(':');
+    if (separator == std::string::npos || separator == 0 || separator + 1 >= value.size()) return false;
+    if (value.find(':', separator + 1) != std::string::npos) return false;
+    const char* begin = value.data();
+    const char* middle = begin + separator;
+    const char* end = begin + value.size();
+    const auto a = std::from_chars(begin, middle, first);
+    const auto b = std::from_chars(middle + 1, end, last);
+    return a.ec == std::errc{} && a.ptr == middle &&
+           b.ec == std::errc{} && b.ptr == end &&
+           first > 0 && first <= last;
 }
 class StateLock {
 public:
@@ -152,16 +166,27 @@ int addAtom(StateStore& store, std::uint16_t Z, std::uint16_t N, double x, doubl
                 static_cast<unsigned int>(N));
     return 0;
 }
-int removeAtom(StateStore& store, std::uint64_t atomId) {
+int removeAtom(StateStore& store, std::uint64_t firstId, std::uint64_t lastId) {
     if (!prepareStore(store)) return 1;
     StateLock lock(store.lockPath());
     if (!acquireMutationLock(store, lock)) return 1;
     PersistedState state;
     if (!loadState(store, state)) return 1;
+    const auto atomIds = state.system.data().id;
+    std::vector<std::uint64_t> ids;
+    for (const std::uint64_t id : atomIds) {
+        if (id >= firstId && id <= lastId) ids.push_back(id);
+    }
+    if (ids.empty()) {
+        std::printf("No atoms found in this Id range %llu:%llu.\n",
+        static_cast<unsigned long long> (firstId),
+        static_cast<unsigned long long> (lastId));
+        return 1;
+    }
     Calculator calculator = makeCalculator();
     Dynamics dynamics(calculator);
     SimulationSession session(state.system, dynamics);
-    session.queueRemoveAtom(atomId);
+    for (const std::uint64_t id : ids) session.queueRemoveAtom(id);
     double pe = std::numeric_limits<double>::quiet_NaN();
     double ke = std::numeric_limits<double>::quiet_NaN();
     if (!session.processPendingCommands(&pe, &ke)) {
@@ -169,18 +194,25 @@ int removeAtom(StateStore& store, std::uint64_t atomId) {
         return 1;
     }
     const auto& results = session.getLastCommandResults();
-    if (results.empty() || results.back().status != CommandStatus::Applied) {
-        std::fprintf(stderr, "Atom %llu was not found.\n", static_cast<unsigned long long>(atomId));
+    if (results.size() != ids.size()) {
+        std::fprintf(stderr, "Remove command result count mismatch.\n");
         return 1;
+    }
+    for (const auto& result : results) {
+        if (result.status != CommandStatus::Applied) {
+            std::fprintf(stderr, "Remove Id: %llu failed\n", static_cast<unsigned long long>(result.atomId));
+            return 1;
+        }
     }
     if (state.initialized && !session.retrySynchronization(&pe, &ke)) {
-        saveState(store, state);
-        std::fprintf(stderr, "Atom was removed, but synchronization still fails. Remove or correct the remaining conflicting atoms, then run retry.\n");
+        std::fprintf(stderr, "Atoms removed but synchronization failed, try retry after correcting the remaining system");
         return 1;
-    }
-    if (!saveState(store, state)) return 1;
-    std::printf("Atom removed: id=%llu.\n", static_cast<unsigned long long>(atomId));
-    return 0;
+        }
+        if (saveState(store, state)) return 1;
+        const std::uint64_t total = lastId - firstId + 1;
+        std::printf("Removed: %zu atoms | missing Ids: %llu\n", ids.size(),
+        static_cast<unsigned long long>(total - ids.size()));
+        return 0;
 }
 int initializeSystem(StateStore& store, double temperature, std::uint64_t seed) {
     if (!prepareStore(store)) return 1;
@@ -266,6 +298,8 @@ int startSimulation(StateStore& store, double dt) {
             if (!store.save(state, checkpointError)) checkpointFailed = true;
             }, 
             10000, [&] (std::uint64_t steps, double pe, double ke) {
+                const auto& atoms = state.system.data();
+                const std::size_t shown = state.system.size() < 12 ? state.system.size() : 12;
                 using namespace std;
                 printf("\033[2J\033[H");
                 printf("ClusterBall – Molecular Dynamics\n");
@@ -275,9 +309,22 @@ int startSimulation(StateStore& store, double dt) {
                 printf("Atoms: %zu\n", state.system.size());
                 printf("PE: %.8f kJ/mol\n", pe);
                 printf("KE: %.8f kJ/mol\n", ke);
-                printf("Temperature: %.8f K\n", calculateTemperature(state.system.ke));
+                printf("Temperature: %.8f K\n", calculateTemperature(state.system, ke));
                 printf("Ctrl + C to interrupt\n");
-                std::flush(stdout);
+                printf("%-4s %3s %3s | %6s %6s %6s | %6s %6s %6s\n", "Id", "Z", "N", "x", "y", "z", "vx", "vy", "vz");
+                for (std::size_t i = 0; i < shown; ++i) {
+                    printf("%02llu %3u %3u | %6.2f %6.2f %6.2f | %6.2f %6.2f %6.2f\n", //6f is long, so change if you want
+                    static_cast<unsigned long long>(atoms.id[i]),
+                    static_cast<unsigned>(atoms.Z[i]),
+                    static_cast<unsigned>(atoms.N[i]),
+                    atoms.posX[i], atoms.posY[i], atoms.posZ[i],
+                    atoms.velX[i], atoms.velY[i], atoms.velZ[i]);
+                }
+                if (shown < state.system.size()) {
+                    printf("... %zu more atoms\n", state.system.size() - shown);
+                }
+                printf("Ctrl + C to interrupt\n");
+                fflush(stdout);
         });
     session.pause();
     const bool saved = saveState(store, state);
@@ -403,7 +450,7 @@ int showState(StateStore& store) {
     const AtomData& atoms = state.system.data();
     std::printf("ID       Z    N    Mass[u]       X[A]          Y[A]          Z[A]          Vx            Vy            Vz            Charge\n");
     for (std::size_t i = 0; i < state.system.size(); ++i) {
-        std::printf("%8llu %4u %4u %11.6f %13.6f %13.6f %13.6f %13.6f %13.6f %13.6f %11.6f\n",
+        std::printf("%-4llu %4u %4u %11.6f %13.6f %13.6f %13.6f %13.6f %13.6f %13.6f %11.6f\n",
                     static_cast<unsigned long long>(atoms.id[i]),
                     static_cast<unsigned int>(atoms.Z[i]),
                     static_cast<unsigned int>(atoms.N[i]),
@@ -435,9 +482,11 @@ int run(int argc, char** argv) {
     add->add_option("--velocity", velocity, "Initial velocity components Vx Vy Vz")->expected(3);
     add->add_option("--charge", charge, "Net atomic charge in e")->default_val(0.0);
     add->add_option("--dipole", dipole, "Dipole displacement components Dx Dy Dz")->expected(3)->check(CLI::Range(-32768, 32767));
-    auto remove = app.add_subcommand("remove", "Remove an atom by ID");
+    auto remove = app.add_subcommand("remove", "Remove an atom by Id or Id in range");
     std::uint64_t removeId = 0;
-    remove->add_option("id", removeId)->required()->check(CLI::PositiveNumber);
+    std::string removeRange;
+    remove->add_option("id", removeId)->check(CLI::PositiveNumber);
+    remove->add_option("--range", removeRange, "Inclusive Id range, e.g. 3:13");
     auto init = app.add_subcommand("init", "Initialize velocities and calculate the initial state");
     double temperature = 0.0;
     std::uint64_t seed = DEFAULT_RANDOM_SEED;
@@ -462,7 +511,26 @@ int run(int argc, char** argv) {
         return app.exit(error);
     }
     if (*add) return addAtom(store, Z, N, x, y, z, velocity, charge, dipole);
-    if (*remove) return removeAtom(store, removeId);
+    if (*remove) {
+        if ((removeId != 0) == !removeRange.empty()) {
+            std::fprintf(stderr, "Choose remove an atom or --range, not both\n");
+            return 1;
+        }
+        std::uint64_t firstId = removeId;
+        std::uint64_t lastId = removeId;
+        if (!removeRange.empty() && !parseIdRange(removeRange, firstId, lastId)) {
+            std::printf("Invalid Id range, existing Ids: \n");
+            PersistedState state;
+            if (!loadState(store, state)) return 1;
+            const auto& atomIds = state.system.data().id;
+            for (const auto id : atomIds) {
+                std::printf("%llu", static_cast<unsigned long long>(id));
+            }
+            std::printf("\n");
+            return 1;
+        }
+        return removeAtom(store, firstId, lastId);
+    }
     if (*init) return initializeSystem(store, temperature, seed);
     if (*start) return startSimulation(store, startDt);
     if (*pause) return requestPause(store, 'P');

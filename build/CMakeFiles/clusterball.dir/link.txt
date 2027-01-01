@@ -1,0 +1,1 @@
+/data/data/com.termux/files/usr/bin/c++ -O2 -g -DNDEBUG -Xlinker --dependency-file=CMakeFiles/clusterball.dir/link.d CMakeFiles/clusterball.dir/app/cli/main.cpp.o CMakeFiles/clusterball.dir/app/cli/commands.cpp.o CMakeFiles/clusterball.dir/app/cli/runtime.cpp.o CMakeFiles/clusterball.dir/app/cli/state_store.cpp.o -o clusterball  libclusterball_core.a
