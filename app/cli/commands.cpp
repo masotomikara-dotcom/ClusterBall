@@ -116,7 +116,7 @@ bool acquireMutationLock(const StateStore& store, StateLock& lock) {
 bool loadMutableState(StateStore& store, StateLock& lock, PersistedState& state) {
     if (!prepareStore(store)) return false;
     if (!acquireMutationLock(store, lock)) return false;
-    if (loadState(store, state)) return false;
+    if (!loadState(store, state)) return false;
     return true;
 }
 Calculator makeCalculator() {
